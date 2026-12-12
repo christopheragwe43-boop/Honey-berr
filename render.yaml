@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: bear-money
+    runtime: node
+    plan: free
+    region: frankfurt # or oregon, ohio
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: FIREBASE_PROJECT_ID
+        value: gen-lang-client-0620321480
+      - key: FIRESTORE_DATABASE_ID
+        value: ai-studio-bearmoneymicrota-b424a559-5ff3-4b29-a8cb-559111a157f8
+      - key: MICROWORKERS_API_KEY
+        sync: false
+      - key: MICROWORKERS_VCODE_SECRET
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false

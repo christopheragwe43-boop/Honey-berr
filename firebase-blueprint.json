@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered Bear Money user account with role-based access and Honey Coin balances",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique user identifier matching auth UID" },
+        "name": { "type": "string", "description": "User display name or nickname" },
+        "email": { "type": "string", "format": "email", "description": "User email address" },
+        "role": { "type": "string", "enum": ["USER", "ADMIN", "SUPER_ADMIN", "SUPPORT", "FINANCE"], "description": "Authorization role" },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED", "DISABLED"], "description": "Account status" },
+        "country": { "type": "string", "description": "User country" },
+        "coinsBalance": { "type": "number", "description": "Current Honey Coin balance" },
+        "lifetimeCoinsEarned": { "type": "number", "description": "Total lifetime Honey Coins earned" },
+        "lifetimeCashWithdrawn": { "type": "number", "description": "Total cash withdrawn in USD" },
+        "dailyStreak": { "type": "number", "description": "Consecutive days active" },
+        "trustScore": { "type": "number", "description": "Automated fraud trust score 0-100" },
+        "createdAt": { "type": "number", "description": "Unix timestamp in milliseconds" }
+      },
+      "required": ["id", "email", "role", "coinsBalance"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Incentivized microtask or promotional advertising campaign",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique campaign ID" },
+        "advertiserId": { "type": "string", "description": "UID of campaign owner" },
+        "advertiserName": { "type": "string", "description": "Display name of advertiser" },
+        "type": { "type": "string", "enum": ["INCENTIVIZED", "PROMOTIONAL"], "description": "Campaign model" },
+        "subType": { "type": "string", "enum": ["SPECIAL_OFFER", "VIDEO_AD"], "description": "Promotional sub-type" },
+        "title": { "type": "string", "description": "Campaign title" },
+        "description": { "type": "string", "description": "Campaign details" },
+        "category": { "type": "string", "description": "Target category" },
+        "targetCountries": { "type": "string", "description": "Target country codes comma-separated" },
+        "budget": { "type": "number", "description": "Total budget" },
+        "currency": { "type": "string", "description": "Currency symbol or code" },
+        "status": { "type": "string", "enum": ["DRAFT", "SUBMITTED", "IN_REVIEW", "UNDER_REVIEW", "WAITING_FOR_RESPONSE", "RESUBMIT", "APPROVED", "PUBLISHED", "PAUSED", "COMPLETED", "REJECTED"] },
+        "createdAt": { "type": "string", "description": "ISO timestamp" },
+        "updatedAt": { "type": "string", "description": "ISO timestamp" }
+      },
+      "required": ["id", "advertiserId", "type", "title", "budget", "status"]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal",
+      "description": "User payout request transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Withdrawal transaction ID" },
+        "userId": { "type": "string", "description": "UID of recipient" },
+        "grossCoins": { "type": "number", "description": "Gross coin amount deducted" },
+        "feeCoins": { "type": "number", "description": "2% platform fee in coins" },
+        "netCoins": { "type": "number", "description": "Net coin disbursement amount" },
+        "grossUsd": { "type": "number", "description": "Gross equivalent in USD" },
+        "feeUsd": { "type": "number", "description": "Fee equivalent in USD" },
+        "netUsd": { "type": "number", "description": "Net cash payout in USD" },
+        "method": { "type": "string", "description": "Payment channel (mobilemoney, paypal, crypto)" },
+        "methodDetail": { "type": "string", "description": "Account number, email, or address" },
+        "status": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] },
+        "withdrawalState": { "type": "string", "enum": ["WITHDRAWAL_REQUESTED", "PROCESSING", "PAID", "FAILED", "REFUNDED"] },
+        "requestedAt": { "type": "number", "description": "Unix timestamp" }
+      },
+      "required": ["id", "userId", "grossCoins", "netUsd", "method", "withdrawalState"]
+    },
+    "LedgerItem": {
+      "title": "LedgerItem",
+      "description": "Append-oriented accounting entry for Honey Coin minting and disbursements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Ledger entry ID" },
+        "userId": { "type": "string", "description": "Recipient or actor UID" },
+        "type": { "type": "string", "description": "Transaction category" },
+        "title": { "type": "string", "description": "Description of activity" },
+        "coinsDelta": { "type": "number", "description": "Net change in coins (+ or -)" },
+        "cashDelta": { "type": "number", "description": "Net change in cash equivalent" },
+        "referenceId": { "type": "string", "description": "Related transaction or task reference" },
+        "timestamp": { "type": "number", "description": "Unix timestamp" }
+      },
+      "required": ["id", "type", "coinsDelta", "timestamp"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable log tracking administrative decisions and financial adjustments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique audit event ID" },
+        "adminId": { "type": "string", "description": "UID of acting administrator" },
+        "adminEmail": { "type": "string", "description": "Email of acting administrator" },
+        "action": { "type": "string", "description": "Action performed" },
+        "targetType": { "type": "string", "description": "Entity category modified" },
+        "targetId": { "type": "string", "description": "Entity ID affected" },
+        "reason": { "type": "string", "description": "Mandatory justification note" },
+        "timestamp": { "type": "number", "description": "Unix timestamp" }
+      },
+      "required": ["id", "adminId", "action", "targetType", "targetId", "timestamp"]
+    },
+    "MicroworkersVerification": {
+      "title": "MicroworkersVerification",
+      "description": "Idempotent external task verification records with Basic Campaign VCODE",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique deterministic compound key campaignId_workerId" },
+        "campaignId": { "type": "string", "description": "Microworkers campaign identifier" },
+        "workerId": { "type": "string", "description": "Microworkers worker identifier" },
+        "vcode": { "type": "string", "description": "Generated basic campaign VCODE" },
+        "hash": { "type": "string", "description": "SHA-256 hash digest" },
+        "taskId": { "type": "string", "description": "Optional associated task identifier" },
+        "completionProof": { "type": "string", "description": "Cryptographic or verified completion proof token" },
+        "verifiedAt": { "type": "number", "description": "Unix timestamp in milliseconds" },
+        "status": { "type": "string", "enum": ["verified"] }
+      },
+      "required": ["id", "campaignId", "workerId", "vcode", "verifiedAt", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles containing balances and authorization roles"
+    },
+    "/campaigns/{campaignId}": {
+      "schema": "Campaign",
+      "description": "Advertising and microtask campaigns"
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": "Withdrawal",
+      "description": "User withdrawal payout records"
+    },
+    "/ledger/{ledgerId}": {
+      "schema": "LedgerItem",
+      "description": "Authoritative Honey Coin financial ledger entries"
+    },
+    "/audit_logs/{auditId}": {
+      "schema": "AuditLog",
+      "description": "Administrative action audit trail"
+    },
+    "/microworkers_verifications/{verificationId}": {
+      "schema": "MicroworkersVerification",
+      "description": "Authoritative server-issued Microworkers VCODE verification records"
+    }
+  }
+}

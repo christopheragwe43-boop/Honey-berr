@@ -1,0 +1,6 @@
+{
+  "name": "Bear Money - Micro-Tasks, Real-Time Earnings & Payouts",
+  "description": "Earn Honey Coins by completing simple micro-tasks like watching ads and visiting websites. Track real-time earnings, cash out to multiple payment methods, and enjoy calm, fraud-protected payouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

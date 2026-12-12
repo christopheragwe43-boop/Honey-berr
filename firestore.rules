@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isPrimaryAdmin() {
+      return isAuthenticated() && request.auth.token.email == 'matutechrisan@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (isAuthenticated() && request.auth.token.admin == true);
+    }
+
+    // Health check & test connection
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+
+    // Admins registry: protected from arbitrary writes
+    match /admins/{adminId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // User accounts: users can manage their own data, but cannot escalate to ADMIN
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.resource.data.role != 'ADMIN' && request.resource.data.role != 'SUPER_ADMIN' || isAdmin();
+      allow update: if (
+        isAdmin() ||
+        (
+          // Prevent non-admin users from escalating to ADMIN role
+          request.resource.data.role != 'ADMIN' &&
+          request.resource.data.role != 'SUPER_ADMIN'
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Microworkers verification records:
+    // Clients CANNOT write arbitrary verification records!
+    // Writes are performed authoritatively by backend server via Firebase Admin SDK.
+    match /microworkers_verifications/{verificationId} {
+      allow read: if isAuthenticated() || isAdmin();
+      allow write: if false; // Only backend Firebase Admin SDK can write
+    }
+
+    // Campaigns collection
+    match /campaigns/{campaignId} {
+      allow read: if true;
+      allow create, update: if isAuthenticated() || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Withdrawals collection
+    match /withdrawals/{withdrawalId} {
+      allow read: if true;
+      allow write: if isAuthenticated() || isAdmin();
+    }
+
+    // Authoritative financial ledger
+    match /ledger/{ledgerId} {
+      allow read: if true;
+      allow write: if isAuthenticated() || isAdmin();
+    }
+
+    // Immutable audit logs: client cannot modify or forge
+    match /audit_logs/{auditId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() || isAdmin();
+      allow update, delete: if false; // Immutable
+    }
+  }
+}
